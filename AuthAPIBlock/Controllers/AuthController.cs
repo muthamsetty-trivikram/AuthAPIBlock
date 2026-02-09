@@ -3,6 +3,7 @@ using AuthAPIBlock.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace AuthAPIBlock.Controllers
 {
@@ -18,8 +19,7 @@ namespace AuthAPIBlock.Controllers
             _context = context;
             _passwordHasher = new PasswordHasher<User>();
         }
-
-        [HttpPost("register")]
+        [HttpPost("Register")]
         public async Task<IActionResult> Register(RegisterDto dto)
         {
             if (_context.Users.Any(u => u.UserName == dto.UserName))
@@ -37,7 +37,35 @@ namespace AuthAPIBlock.Controllers
             _context.Users.Add(user);
             await _context.SaveChangesAsync();
 
-            return Ok("User registered successfully");
+            return Ok(new
+            {
+                success = true,
+                message = "Registration successful"
+            });
+        }
+        [HttpPost("Login")]
+        public async Task<IActionResult> Login(LoginDto dto)
+        {
+            var user = await _context.Users
+                .FirstOrDefaultAsync(u => u.Email == dto.Email);
+
+            if (user == null)
+                return BadRequest("Invalid username or password");
+
+            var result = _passwordHasher.VerifyHashedPassword(
+                user,
+                user.PasswordHash,
+                dto.Password
+            );
+
+            if (result == PasswordVerificationResult.Failed)
+                return BadRequest("Invalid username or password");
+
+            return Ok(new
+            {
+                success = true,
+                message = "Login successful"
+            });
         }
 
     }

@@ -13,10 +13,22 @@ public partial class AuthDBContext : DbContext
     {
     }
 
+    public virtual DbSet<Product> Products { get; set; }
+
     public virtual DbSet<User> Users { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<Product>(entity =>
+        {
+            entity.HasKey(e => e.ProductId).HasName("PK__Products__B40CC6CD0E5FB544");
+
+            entity.Property(e => e.ImageUrl).HasMaxLength(200);
+            entity.Property(e => e.ProductDescription).HasMaxLength(300);
+            entity.Property(e => e.ProductName).HasMaxLength(100);
+            entity.Property(e => e.ProductPrice).HasColumnType("decimal(10, 2)");
+        });
+
         modelBuilder.Entity<User>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("PK__Users__3214EC07E46D361E");
